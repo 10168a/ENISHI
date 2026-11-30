@@ -1215,7 +1215,7 @@ static void en_show_node(GX *g, const EnNode *v, int depth) {
             gx_puts(g, "[");
             for (int i = 0; i < v->n; i++) {
                 if (i) gx_puts(g, ", ");
-                if (i >= 8) { gx_printf(g, "…（ほか %d 件）", v->n - i); break; }
+                if (i >= 8) { gx_printf(g, "…（还有 %d 项）", v->n - i); break; }
                 en_show_node(g, v->it[i], depth + 1);
             }
             gx_puts(g, "]");
@@ -1224,7 +1224,7 @@ static void en_show_node(GX *g, const EnNode *v, int depth) {
             gx_puts(g, "{");
             for (int i = 0; i < v->n; i++) {
                 if (i) gx_puts(g, ", ");
-                if (i >= 12) { gx_printf(g, "…（ほか %d 項）", v->n - i); break; }
+                if (i >= 12) { gx_printf(g, "…（还有 %d 个键）", v->n - i); break; }
                 gx_puts(g, v->key[i] ? v->key[i] : "");
                 gx_puts(g, ": ");
                 if (depth >= 2) gx_puts(g, "…");
@@ -3836,7 +3836,7 @@ static int en_self_num(GX *out, const char *label, const char *body, const char 
     gm_zero(err, sizeof err);
     GJ *v = en_self_run(body, err, sizeof err);
     if (!v) {
-        gx_printf(out, "[NG] %s: %s\n", label, err[0] ? err : "実行できません");
+        gx_printf(out, "[NG] %s: %s\n", label, err[0] ? err : "执行不了");
         return 1;
     }
     char buf[128];
@@ -3864,7 +3864,7 @@ static int en_self_str(GX *out, const char *label, const char *body, const char 
     gm_zero(err, sizeof err);
     GJ *v = en_self_run(body, err, sizeof err);
     if (!v) {
-        gx_printf(out, "[NG] %s: %s\n", label, err[0] ? err : "実行できません");
+        gx_printf(out, "[NG] %s: %s\n", label, err[0] ? err : "执行不了");
         return 1;
     }
     int ok = (v->k == GJ_STR && v->s && strcmp(v->s, want) == 0);
@@ -3885,13 +3885,13 @@ static int en_self_bool(GX *out, const char *label, const char *body, int want) 
     gm_zero(err, sizeof err);
     GJ *v = en_self_run(body, err, sizeof err);
     if (!v) {
-        gx_printf(out, "[NG] %s: %s\n", label, err[0] ? err : "実行できません");
+        gx_printf(out, "[NG] %s: %s\n", label, err[0] ? err : "执行不了");
         return 1;
     }
     int ok = (v->k == GJ_BOOL && (v->b != 0) == (want != 0));
     gj_free(v);
     if (!ok) {
-        gx_printf(out, "[NG] %s: 真偽が違いいます\n", label);
+        gx_printf(out, "[NG] %s: 真假值不一致\n", label);
         return 1;
     }
     gx_printf(out, "[OK] %s\n", label);
@@ -3905,7 +3905,7 @@ static int en_self_err(GX *out, const char *label, const char *body, const char 
     int ok = (v == NULL && strstr(err, code) != NULL && strstr(err, "縁切れ") != NULL);
     if (v) gj_free(v);
     if (!ok) {
-        gx_printf(out, "[NG] %s: %s\n", label, err[0] ? err : "エラーになりませんでした");
+        gx_printf(out, "[NG] %s: %s\n", label, err[0] ? err : "本应报错却没有报错");
         return 1;
     }
     gx_printf(out, "[OK] %s（%s）\n", label, code);
@@ -3973,10 +3973,10 @@ int gm_selftest(GX *out) {
             "  「enishi_selftest」 を あける を もどす", err, sizeof err);
         int ok = (v && v->k == GJ_ARR && v->n == 3);
         if (!ok) {
-            gx_printf(out, "[NG] 保存と読込の往復: %s\n", err[0] ? err : "値が違います");
+            gx_printf(out, "[NG] 保存与读取往返: %s\n", err[0] ? err : "值不一致");
             fails++;
         } else {
-            gx_printf(out, "[OK] 保存と読込の往復\n");
+            gx_printf(out, "[OK] 保存与读取往返\n");
         }
         if (v) gj_free(v);
     }
@@ -3992,10 +3992,10 @@ int gm_selftest(GX *out) {
             "  ごうけい を もどす", err, sizeof err);
         int ok = (v && v->k == GJ_NUM && fabs(v->num - 6.0) < 1e-9);
         if (!ok) {
-            gx_printf(out, "[NG] 並びを巡る繰り返し\n");
+            gx_printf(out, "[NG] 遍历并び的循环\n");
             fails++;
         } else {
-            gx_printf(out, "[OK] 並びを巡る繰り返し\n");
+            gx_printf(out, "[OK] 遍历并び的循环\n");
         }
         if (v) gj_free(v);
     }
@@ -4017,10 +4017,10 @@ int gm_selftest(GX *out) {
             gj_free(v);
         }
         if (!same) {
-            gx_printf(out, "[NG] 綴りが違っても同じ値（足す 4 種）\n");
+            gx_printf(out, "[NG] 不同写法同一结果（たす 四种）\n");
             fails++;
         } else {
-            gx_printf(out, "[OK] 綴りが違っても同じ値（足す 4 種）\n");
+            gx_printf(out, "[OK] 不同写法同一结果（たす 四种）\n");
         }
     }
     return fails;
@@ -4350,7 +4350,7 @@ static void gm_unknown_keys(GX *warn, const GJ *o, const char **allowed) {
     for (int i = 0; i < o->n; i++) {
         int found = 0;
         for (int j = 0; allowed[j]; j++) if (strcmp(o->key[i], allowed[j]) == 0) found = 1;
-        if (!found) gx_printf(warn, "  - 未知のキー: %s\n", o->key[i]);
+        if (!found) gx_printf(warn, "  - 未知键: %s\n", o->key[i]);
     }
 }
 
@@ -4515,7 +4515,7 @@ static void gd_node(GX *h, const GJ *n, GX *log) {
         return;
     }
     if (strcmp(t, "text") == 0) { gm_html_escape(h, gj_gets(n, "text", "")); return; }
-    gx_printf(log, "  - 未知のノード type=%s\n", t);
+    gx_printf(log, "  - 未知节点 type=%s\n", t);
     gx_puts(h, "<p class=\"muted\">[未対応ノード: ");
     gm_html_escape(h, t);
     gx_puts(h, "]</p>");
@@ -4665,10 +4665,10 @@ static int gm_cmd_ast(const char *root, const char *file) {
     } else {
         src = gm_read_file(file, NULL);
     }
-    if (!src) { fprintf(stderr, "読めません: %s\n", file); return 2; }
+    if (!src) { fprintf(stderr, "读不了: %s\n", file); return 2; }
     GJ *v = ev_ast(src, err, sizeof err);
     free(src);
-    if (!v) { fprintf(stderr, "構文エラー: %s\n", err); return 3; }
+    if (!v) { fprintf(stderr, "语法错误: %s\n", err); return 3; }
     gm_print_json(v);
     gj_free(v);
     return 0;
@@ -4685,10 +4685,10 @@ static int gm_cmd_run(const char *root, const char *file, const char *fn, const 
     } else {
         src = gm_read_file(file, NULL);
     }
-    if (!src) { fprintf(stderr, "読めません: %s\n", file); return 2; }
+    if (!src) { fprintf(stderr, "读不了: %s\n", file); return 2; }
     GJ *v = ev_eval(src, fn, req, err, sizeof err);
     free(src);
-    if (!v) { fprintf(stderr, "実行エラー: %s\n", err); return 3; }
+    if (!v) { fprintf(stderr, "执行错误: %s\n", err); return 3; }
     gm_print_json(v);
     gj_free(v);
     return 0;
@@ -4720,13 +4720,13 @@ static void gm_repl_show(void *repl, const char *src) {
 static int gm_cmd_repl(const char *root) {
     (void)root;
     void *repl = ev_repl_new();
-    if (!repl) { fprintf(stderr, "対話を始められません\n"); return 2; }
+    if (!repl) { fprintf(stderr, "无法启动交互模式\n"); return 2; }
 
-    printf("縁 ENISHI 対話モード（%s）\n", gm_prog_meta_str("lang", "GOI"));
-    printf("  1 行ずつ打つと、その場で評価して値を出します。\n");
-    printf("  変数と手続きは次の行にも残ります（例: 5 と 3 を たす を x に たのむ → x を かきだす）\n");
-    printf("  「かりに」「くりかえす」「しつらえる」は塊が閉じるまで継続行として読みます。\n");
-    printf("  :help で案内、:quit で終了。\n\n");
+    printf("縁 ENISHI 交互模式（%s）\n", gm_prog_meta_str("lang", "GOI"));
+    printf("  一行一行输入，当场求值并显示结果。\n");
+    printf("  变量与手続き会保留到下一行（例: 5 と 3 を たす を x に たのむ → x を かきだす）\n");
+    printf("  「かりに」「くりかえす」「しつらえる」要等块闭合，会显示续行提示。\n");
+    printf("  输入 :help 看帮助，:quit 退出。\n\n");
 
     GX buf; gx_init(&buf);          /* 継続行を貯める */
     char line[8192];
@@ -4744,13 +4744,25 @@ static int gm_cmd_repl(const char *root) {
             if (!strcmp(line, ":quit") || !strcmp(line, ":q") ||
                 !strcmp(line, "終わり") || !strcmp(line, "おわり")) break;
             if (!strcmp(line, ":help") || !strcmp(line, ":h")) {
-                printf("  :help    この案内\n");
-                printf("  :quit    終了（:q / 終わり でも可）\n");
-                printf("  それ以外は 縁 の式。塊（かりに … を おわる）は継続行で受ける。\n");
+                printf("\n  ── 交互操作 ──\n");
+                printf("  :help    显示本帮助\n");
+                printf("  :quit    退出（:q / 終わり 也可以）\n");
+                printf("\n  ── 怎么写 ──\n");
+                printf("  除此之外都是縁的表达式。块（かりに … を おわる）会等续行。\n");
                 printf("  例: 5 と 3 を たす を こたえ に たのむ\n");
                 printf("      ［1，2，3］ を x に たのむ\n");
                 printf("      こたえ と 2 を かける\n");
                 printf("      「こんにちは」 を な に たのむ\n");
+                printf("\n  ── 交互模式以外的用法（在命令行里带参数）──\n");
+                printf("  <程序> eval \"5 と 3 を たす\"    只求值一次并输出\n");
+                printf("  <程序> run 文件.eni             执行一个縁文\n");
+                printf("  <程序> ast 文件.eni             输出语法树 JSON\n");
+                printf("  <程序> meta / tokens / builtins 语言信息 / 关键字表 / 内置表\n");
+                printf("  <程序> programs                 程序表\n");
+                printf("  <程序> doc <路由> / page <路由> 文書木 / HTML\n");
+                printf("  <程序> serve --port 7101        起 HTTP 服务\n");
+                printf("  <程序> selftest                 自检\n");
+                printf("  （不带参数启动，就是这个交互模式）\n");
                 fflush(stdout);
                 continue;
             }
@@ -4770,7 +4782,7 @@ static int gm_cmd_repl(const char *root) {
     }
     if (buf.n) gx_free(&buf); else gx_free(&buf);
     ev_repl_free(repl);
-    printf("またね。\n");
+    printf("再见。\n");
     return 0;
 }
 
@@ -4782,7 +4794,7 @@ static int gm_cmd_eval_one(const char *expr, const char *json_out) {
     char err[512]; gm_zero(err, sizeof err);
     int ok = ev_repl_eval(repl, expr, &val, err, sizeof err);
     if (!ok) {
-        fprintf(stderr, "実行エラー: %s\n", err);
+        fprintf(stderr, "执行错误: %s\n", err);
         ev_repl_free(repl);
         return 3;
     }
@@ -4836,7 +4848,7 @@ static int gm_cmd_page(const char *root, const char *route, const GJ *req) {
         gj_free(v);
         return 0;
     }
-    fprintf(stderr, "未知のルート: %s\n", route);
+    fprintf(stderr, "未知的路由: %s\n", route);
     return 2;
 }
 
@@ -4867,7 +4879,7 @@ static int gm_cmd_doc(const char *root, const char *route, const GJ *req) {
         gj_free(v);
         return 0;
     }
-    fprintf(stderr, "未知のルート: %s\n", route);
+    fprintf(stderr, "未知的路由: %s\n", route);
     return 2;
 }
 
@@ -4884,18 +4896,18 @@ static char *gm_index_html(const char *root) {
     gx_puts(&h, "<p class=\"muted\">");
     gm_html_escape(&h, gm_prog_meta_str("tagline", ""));
     gx_puts(&h, "</p>");
-    gx_puts(&h, "<div class=\"card\"><h3>プログラム</h3><ul>");
+    gx_puts(&h, "<div class=\"card\"><h3>程序表</h3><ul>");
     for (int i = 0; i < n; i++) {
-        gx_printf(&h, "<li><a href=\"/%s\">%s</a> <span class=\"muted\">%s ・ ソース: <a href=\"/raw/%s\">%s</a></span></li>",
+        gx_printf(&h, "<li><a href=\"/%s\">%s</a> <span class=\"muted\">%s ・ 源文: <a href=\"/raw/%s\">%s</a></span></li>",
                   routes[i].route, routes[i].route, routes[i].file, routes[i].route, routes[i].file);
     }
-    gx_puts(&h, "</ul></div><div class=\"card\"><h3>言語情報</h3><ul>");
-    gx_puts(&h, "<li><a href=\"/meta\">meta</a>（設計次元）</li>");
-    gx_puts(&h, "<li><a href=\"/tokens\">tokens</a>（キーワードと複数表記）</li>");
-    gx_puts(&h, "<li><a href=\"/builtins\">builtins</a>（組込関数と複数表記）</li>");
+    gx_puts(&h, "</ul></div><div class=\"card\"><h3>语言信息</h3><ul>");
+    gx_puts(&h, "<li><a href=\"/meta\">meta</a>（设计维度）</li>");
+    gx_puts(&h, "<li><a href=\"/tokens\">tokens</a>（关键字与多种写法）</li>");
+    gx_puts(&h, "<li><a href=\"/builtins\">builtins</a>（内置函数与多种写法）</li>");
     gx_puts(&h, "<li><a href=\"/programs\">programs</a></li>");
     gx_puts(&h, "</ul></div>");
-    gx_printf(&h, "<hr><div class=\"muted\">root: %s</div></body></html>", root);
+    gx_printf(&h, "<hr><div class=\"muted\">根目录: %s</div></body></html>", root);
     (void)root;
     return gx_take(&h);
 }
@@ -4925,7 +4937,7 @@ static int gm_mkdir_p(const char *path) {
 static int gm_cmd_build(const char *root, const char *outdir) {
     gm_mkdir_p(outdir);
     if (!gm_isdir_utf8(outdir)) {
-        fprintf(stderr, "作れません: %s\n", outdir);
+        fprintf(stderr, "建不了目录: %s\n", outdir);
         return 3;
     }
     GX g; gx_init(&g);
@@ -4934,7 +4946,7 @@ static int gm_cmd_build(const char *root, const char *outdir) {
     free(index);
     char path[1200];
     snprintf(path, sizeof path, "%s/index.html", outdir);
-    if (!gm_write_file(path, gx_str(&g), g.n)) { fprintf(stderr, "書けません: %s\n", path); gx_free(&g); return 3; }
+    if (!gm_write_file(path, gx_str(&g), g.n)) { fprintf(stderr, "写不了: %s\n", path); gx_free(&g); return 3; }
     gx_free(&g);
     GMRoute routes[32];
     int n = gm_routes(routes, 32);
@@ -4954,11 +4966,11 @@ static int gm_cmd_build(const char *root, const char *outdir) {
             gj_free(v);
         }
         snprintf(path, sizeof path, "%s/%s.html", outdir, routes[i].route);
-        if (!gm_write_file(path, html, strlen(html))) { fprintf(stderr, "書けません: %s\n", path); bad++; }
+        if (!gm_write_file(path, html, strlen(html))) { fprintf(stderr, "写不了: %s\n", path); bad++; }
         free(html);
         gj_free(req);
     }
-    printf("build: %d ルート（失敗 %d）→ %s\n", n, bad, outdir);
+    printf("build: %d 个路由（失败 %d）→ %s\n", n, bad, outdir);
     return bad ? 4 : 0;
 }
 
@@ -5160,7 +5172,7 @@ static int gm_serve(const char *root, int port) {
     addr.sin_port = htons((unsigned short)port);
     addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
     if (bind(srv, (struct sockaddr *)&addr, sizeof addr) != 0) {
-        fprintf(stderr, "port %d に bind できません\n", port);
+        fprintf(stderr, "端口 %d 绑定失败\n", port);
         return 3;
     }
     if (listen(srv, 16) != 0) { fprintf(stderr, "listen 失敗\n"); return 3; }
@@ -5237,7 +5249,7 @@ static int gm_selftest_host(GX *out) {
     /* クエリ */
     GJ *q = gm_parse_query("a=1&b=%E3%81%AB&c=+x");
     if (strcmp(gj_gets(q, "b", ""), "に") != 0 || strcmp(gj_gets(q, "c", ""), " x") != 0) {
-        gx_printf(out, "[NG] クエリ解析\n");
+        gx_printf(out, "[NG] 查询串解析\n");
         fails++;
     }
     gj_free(q);
@@ -5250,10 +5262,10 @@ static int gm_selftest_host(GX *out) {
     gj_set(rec, "id", gj_num(gm_store_next_id(arr)));
     gj_set(rec, "t", gj_str("試験"));
     gj_push(arr, rec);
-    if (!gm_store_save_all(&st, "probe", arr, err, sizeof err)) { gx_printf(out, "[NG] ストア保存: %s\n", err); fails++; }
+    if (!gm_store_save_all(&st, "probe", arr, err, sizeof err)) { gx_printf(out, "[NG] 存盘写入: %s\n", err); fails++; }
     GJ *loaded = gm_store_load_all(&st, "probe", err, sizeof err);
     if (gj_len(loaded) != 1 || strcmp(gj_gets(gj_at(loaded, 0), "t", ""), "試験") != 0) {
-        gx_printf(out, "[NG] ストア読み込み\n");
+        gx_printf(out, "[NG] 存盘读取\n");
         fails++;
     }
     gj_free(loaded);
@@ -5264,21 +5276,106 @@ static int gm_selftest_host(GX *out) {
 
 static void gm_usage(const char *argv0) {
     fprintf(stderr,
-        "使い方: %s <command> [args]\n"
-        "  repl                          対話モード（行ごとに評価、変数と手続きは残る）\n"
-        "  eval \"<式>\"                   1 回だけ評価して値を出す（スクリプト向け）\n"
+        "用法: %s <命令> [参数]\n"
+        "  （不带命令直接运行，进入交互模式）\n"
+        "  repl                          交互模式（逐行求值，变量与手続き保留）\n"
+        "  eval \"<表达式>\"               只求值一次并输出（适合脚本）\n"
         "  meta | tokens | builtins | programs\n"
-        "  ast <file|->\n"
-        "  run <file|-> [--fn NAME] [--req JSON|k=v&k=v]\n"
-        "  doc  <route> [--req k=v]    文書木を JSON で（専用ブラウザ用）\n"
-        "  page <route> [--req k=v]\n"
-        "  build [--dir web]\n"
-        "  serve [--port N]\n"
-        "  selftest\n", argv0);
+        "  ast <文件|->                  输出语法树 JSON\n"
+        "  run <文件|-> [--fn 函数名] [--req JSON|k=v&k=v]\n"
+        "  doc  <路由> [--req k=v]       输出文書木 JSON（给专用浏览器用）\n"
+        "  page <路由> [--req k=v]       输出渲染好的 HTML\n"
+        "  build [--dir web]             导出静态站点\n"
+        "  serve [--port 端口]           起 HTTP 服务\n"
+        "  selftest                      自检\n", argv0);
 }
 
+/* 窓が一瞬で閉じてしまうのを防ぐ。
+ *
+ * 対話モードが「入力が即 EOF」で終わったときだけ呼ぶ。
+ * Windows で双击した場合、コンソール窓は開くが、そのままでは
+ * 利用者が何も読めないうちに閉じてしまうため、Enter を待つ。 */
+static void gm_wait_close(void) {
+#ifdef _WIN32
+    HANDLE h = GetStdHandle(STD_INPUT_HANDLE);
+    DWORD mode = 0;
+    if (h == NULL || h == INVALID_HANDLE_VALUE) return;
+    if (!GetConsoleMode(h, &mode)) return;    /* 端末が無いなら待てない */
+#endif
+    printf("\n（按回车键关闭窗口）");
+    fflush(stdout);
+    int ch;
+    while ((ch = getchar()) != EOF && ch != '\n') { /* 行末まで捨てる */ }
+}
+
+/* コンソールの文字コードを UTF-8 に合わせる。
+ *
+ * この言語の出力は全部 UTF-8（日本語・中文）。ところが Windows のコンソールは
+ * 既定で OEM コードページ（简体中文なら CP936＝GBK）なので、そのまま出すと
+ *   こんにちは  →  銇撱倱銇°伅
+ * のように化ける。起動時に出力コードページを UTF-8 に切り替え、終了時に戻す。
+ *
+ * ・パイプやファイルへのリダイレクト時はコンソールが無いので何もしない
+ * ・戻しておかないと、同じ窓で動かしている他のプログラムの表示が崩れる */
+static UINT g_saved_out_cp = 0;
+static UINT g_saved_in_cp = 0;
+
+static void gm_console_utf8_on(void) {
+#ifdef _WIN32
+    /* コンソールが本当にあるか確認する。
+     * リダイレクトやパイプのときは GetConsoleWindow() が NULL を返すので、
+     * その場合は何もしない（ファイルやパイプに余計なことをしない）。 */
+    if (GetConsoleWindow() == NULL) return;
+    g_saved_out_cp = GetConsoleOutputCP();
+    g_saved_in_cp = GetConsoleCP();
+    if (g_saved_out_cp != 0 && g_saved_out_cp != CP_UTF8) {
+        SetConsoleOutputCP(CP_UTF8);
+    }
+    /* 入力も UTF-8 に。対話モードで日本語を打つときに効く */
+    if (g_saved_in_cp != 0 && g_saved_in_cp != CP_UTF8) {
+        SetConsoleCP(CP_UTF8);
+    }
+#endif
+}
+
+static void gm_console_restore(void) {
+#ifdef _WIN32
+    if (g_saved_out_cp && g_saved_out_cp != CP_UTF8) SetConsoleOutputCP(g_saved_out_cp);
+    if (g_saved_in_cp && g_saved_in_cp != CP_UTF8) SetConsoleCP(g_saved_in_cp);
+#endif
+}
+
+static void gm_console_utf8_on(void);      /* 下で定義 */
+static void gm_console_restore(void);
+static int gm_main_body(int argc, char **argv);
+
 static int gm_main(int argc, char **argv) {
-    if (argc < 2) { gm_usage(argv[0]); return 1; }
+    gm_console_utf8_on();      /* 先に文字コードを合わせる（化け防止） */
+    int rc_main = gm_main_body(argc, argv);
+    gm_console_restore();
+    return rc_main;
+}
+
+static int gm_main_body(int argc, char **argv) {
+    /* 引数なし → 対話モード。
+     *
+     * ・双击          … コンソール窓が開き、そのまま対話に入る（窓は残る）
+     * ・端末で無引数  … そのまま対話に入る（python などと同じ挙動）
+     * ・パイプ入力    … 流し込んだ行を順に評価する
+     *
+     * 使い方の一覧は対話モードの :help で見られる。
+     * 引数なしで「用法を出して終わる」旧挙動はやめた（双击で窓が消えるため）。 */
+    if (argc < 2) {
+        char *ed0 = gm_exe_dir(argv[0]);
+        char *rt0 = gm_root_dir(ed0);
+        gm_host_root = rt0;
+        int rc0 = gm_cmd_repl(rt0);
+        free(ed0);
+        free(rt0);
+        /* 入力が即 EOF だった（＝双击で窓だけ開いた）ときは閉じる前に待つ */
+        gm_wait_close();
+        return rc0;
+    }
 
     /* コマンド行は OS の文字コードで届く（Windows なら CP932/CP936 等）。
      * ここで一度だけ UTF-8 に直しておく。以降、言語の実装も保存も全部 UTF-8 で扱える。
@@ -5389,9 +5486,9 @@ static int gm_main(int argc, char **argv) {
         int langfail = gm_selftest(&out);
         int hostfail = gm_selftest_host(&out);
         printf("%s\n", gx_str(&out));
-        printf("言語の自己試験: %d 件失敗\n", langfail);
-        printf("外部形式の自己試験: %d 件失敗\n", hostfail);
-        printf("%s\n", (langfail == 0 && hostfail == 0) ? "結果: OK" : "結果: NG");
+        printf("语言自检: %d 项失败\n", langfail);
+        printf("外部形式自检: %d 项失败\n", hostfail);
+        printf("%s\n", (langfail == 0 && hostfail == 0) ? "结果: OK" : "结果: NG");
         rc = (langfail == 0 && hostfail == 0) ? 0 : 4;
         gx_free(&out);
     } else {
