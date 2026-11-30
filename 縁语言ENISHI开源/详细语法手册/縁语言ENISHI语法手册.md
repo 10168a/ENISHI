@@ -4028,13 +4028,3 @@ build: 4 ルート（失敗 0）→ ./web
 | 15 | `--req` 带 JSON 引号 | 参数取不到、全用默认值 | 用 `k=v&k=v`；或把内层引号转义成 `\"`（见 11.4） |
 | 16 | 变量名与关键字撞车 | 解析奇怪地失败 | 避开全部关键字与助词（见 2.5、9.5） |
 
-### 12.6 下一步读什么
-
-| 想了解 | 读 |
-|---|---|
-| 速查（打印用） | `docs/CHEATSHEET.md` |
-| 这份文档是怎么验收的 | `docs/REPORT.md` |
-| 语言的设计意图（五门语言的整体契约） | `..\_spec\DOC-STYLE.md`、`..\FLEET.md` |
-| 真实程序 | `programs\calc.eni`、`forum.eni`、`demo.eni`、`zoo.eni` |
-| 引擎实现 | `engine\engine.c`（约 3000 行 C；先看文件头的注释和 `gm_tokens`/`gm_builtins` 两张表） |
-| 五门语言总览 | `..\README.md` |
